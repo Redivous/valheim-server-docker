@@ -290,7 +290,8 @@ sync_bepinex_loadables() {
     local config_path=${1%/}
     local bepinex_path=${2%/}
     local manifest="$bepinex_path/$bepinex_sync_manifest"
-    local loadables_path="$(dirname "$config_path")"
+    local loadables_path
+    loadables_path="$(dirname "$config_path")"
     local dir
     local stale
     mkdir -p "$bepinex_path"
