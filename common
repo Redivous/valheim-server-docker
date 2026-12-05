@@ -290,6 +290,7 @@ sync_bepinex_loadables() {
     local config_path=${1%/}
     local bepinex_path=${2%/}
     local manifest="$bepinex_path/$bepinex_sync_manifest"
+    local loadables_path="$(dirname "$config_path")"
     local dir
     local stale
     mkdir -p "$bepinex_path"
@@ -298,8 +299,8 @@ sync_bepinex_loadables() {
     # at runtime are absent from the manifest, so they survive.
     if [ -f "$manifest" ]; then
         while IFS= read -r stale; do
-            if [ -n "$stale" ] && [ ! -e "$config_path/$stale" ]; then
-                debug "Removing $bepinex_path/$stale - no longer present in $config_path"
+            if [ -n "$stale" ] && [ ! -e "$loadables_path/$stale" ]; then
+                debug "Removing $bepinex_path/$stale - no longer present in $loadables_path"
                 rm -f "$bepinex_path/$stale"
             fi
         done < "$manifest"
@@ -308,11 +309,11 @@ sync_bepinex_loadables() {
     for dir in plugins patchers; do
         # Neither side is guaranteed to exist: the archives stopped shipping these
         # directories, and an install predating patchers support has no config one.
-        mkdir -p "$config_path/$dir" "$bepinex_path/$dir"
-        info "Syncing BepInEx $dir from $config_path/$dir/ -> $bepinex_path/$dir"
-        rsync -a --itemize-changes "$config_path/$dir/" "$bepinex_path/$dir"
+        mkdir -p "$loadables_path/$dir" "$bepinex_path/$dir"
+        info "Syncing BepInEx $dir from $loadables_path/$dir/ -> $bepinex_path/$dir"
+        rsync -a --itemize-changes "$loadables_path/$dir/" "$bepinex_path/$dir"
         # ! -type d not -type f: rsync -a installs symlinks, so record them too
-        (cd "$config_path" && find "$dir" ! -type d -printf '%p\n') >> "$manifest"
+        (cd "$loadables_path" && find "$dir" ! -type d -printf '%p\n') >> "$manifest"
     done
 }
 
