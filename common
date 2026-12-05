@@ -490,7 +490,7 @@ merge_mod() {
     rsync -a --itemize-changes "$mod_download_path/" "$mod_install_path.tmp"
     # if /config/<modname>/ does not exist copy the default config from the ZIP archive
     debug "Ensuring $loadables_path/plugins and $loadables_path/patchers exist"
-    mkdir -p "$loadables_path/plugins" "$loadables_path/patchers"
+    mkdir -p "$loadables_path/plugins" "$loadables_path/patchers" "$mod_config_path"
     pkg_config_dir="$mod_install_path.tmp/BepInEx/config"
     if [ -d "$pkg_config_dir" ]; then
         cd "$pkg_config_dir" || fatal "Could not cd $pkg_config_dir"
