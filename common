@@ -475,8 +475,10 @@ merge_mod() {
     local config_file
     local pkg_config_dir
     local dest_file
+    local loadables_path
     mod_config_path=${mod_config_path%/}
     mod_download_path=${mod_download_path%/}
+    loadables_path="$(dirname "$mod_config_path")"
     debug "Merging Valheim server and mod"
     # remove any old install directories
     rm -rf "$mod_install_path.tmp" "$mod_install_path.old"
@@ -487,8 +489,8 @@ merge_mod() {
     # rsync all mod files on top of the dedicated server files
     rsync -a --itemize-changes "$mod_download_path/" "$mod_install_path.tmp"
     # if /config/<modname>/ does not exist copy the default config from the ZIP archive
-    debug "Ensuring $mod_config_path/plugins and $mod_config_path/patchers exist"
-    mkdir -p "$mod_config_path/plugins" "$mod_config_path/patchers"
+    debug "Ensuring $loadables_path/plugins and $loadables_path/patchers exist"
+    mkdir -p "$loadables_path/plugins" "$loadables_path/patchers"
     pkg_config_dir="$mod_install_path.tmp/BepInEx/config"
     if [ -d "$pkg_config_dir" ]; then
         cd "$pkg_config_dir" || fatal "Could not cd $pkg_config_dir"
